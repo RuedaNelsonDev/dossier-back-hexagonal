@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: dossier-back-hexagonal
+  profiles:
+    active: dev
+
+  datasource:
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.SQLServerDialect
+        format_sql: true
+
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+# Custom application properties
+app:
+  storage:
+    default-location: S3
+    local:
+      base-path: ./storage
+    s3:
+      bucket-name: ${AWS_S3_BUCKET:dossier-bucket}
+      region: ${AWS_REGION:us-east-1}
+      presigned-url-expiration-minutes: 60
+
+  nats:
+    server-url: ${NATS_URL:nats://localhost:4222}
+    connection-timeout-seconds: 10
+    request-timeout-seconds: 30
+
+  processor:
+    worker-enabled: true
+    poll-interval-seconds: 5
+    max-concurrent-processes: 3

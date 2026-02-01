@@ -1,0 +1,258 @@
+# Guia de Configuracion
+
+## Archivos de Configuracion
+
+El proyecto utiliza YAML para la configuracion con soporte para perfiles de Spring:
+
+- `application.yml` - Configuracion base
+- `application-dev.yml` - Configuracion de desarrollo
+- `application-prod.yml` - Configuracion de produccion
+
+## Propiedades de Aplicacion
+
+### Configuracion Base (application.yml)
+
+```yaml
+spring:
+  application:
+    name: dossier-back-hexagonal
+  profiles:
+    active: dev  # Perfil activo por defecto
+
+  datasource:
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.SQLServerDialect
+        format_sql: true
+
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+# Configuracion personalizada
+app:
+  storage:
+    default-location: S3
+    local:
+      base-path: ./storage
+    s3:
+      bucket-name: ${AWS_S3_BUCKET:dossier-bucket}
+      region: ${AWS_REGION:us-east-1}
+      presigned-url-expiration-minutes: 60
+
+  nats:
+    server-url: ${NATS_URL:nats://localhost:4222}
+    connection-timeout-seconds: 10
+    request-timeout-seconds: 30
+
+  processor:
+    worker-enabled: true
+    poll-interval-seconds: 5
+    max-concurrent-processes: 3
+```
+
+### Perfil de Desarrollo (application-dev.yml)
+
+```yaml
+spring:
+  datasource:
+    url: jdbc:sqlserver://localhost:63691;databaseName=dossier_db;encrypt=true;trustServerCertificate=true
+    username: sa
+    password: "your-password"
+
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: update
+
+logging:
+  level:
+    com.dunewave.dossier: DEBUG
+    org.springframework.web: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+app:
+  storage:
+    default-location: LOCAL
+    local:
+      base-path: ./storage/dev
+```
+
+### Perfil de Produccion (application-prod.yml)
+
+```yaml
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  jpa:
+    show-sql: false
+    hibernate:
+      ddl-auto: validate
+
+logging:
+  level:
+    com.dunewave.dossier: INFO
+    org.springframework.web: WARN
+
+app:
+  storage:
+    default-location: S3
+```
+
+## Variables de Entorno
+
+### Requeridas en Produccion
+
+| Variable | Descripcion | Ejemplo |
+|----------|-------------|---------|
+| `DB_URL` | URL de conexion a SQL Server | `jdbc:sqlserver://host:1433;databaseName=dossier` |
+| `DB_USERNAME` | Usuario de base de datos | `dossier_user` |
+| `DB_PASSWORD` | Contrasena de base de datos | `secure_password` |
+| `AWS_S3_BUCKET` | Nombre del bucket S3 | `my-dossier-bucket` |
+| `AWS_REGION` | Region de AWS | `us-east-1` |
+| `NATS_URL` | URL del servidor NATS | `nats://nats-server:4222` |
+
+### Opcionales
+
+| Variable | Descripcion | Default |
+|----------|-------------|---------|
+| `LOG_PATH` | Directorio de logs | `./logs` |
+| `SPRING_PROFILES_ACTIVE` | Perfil activo | `dev` |
+
+## Configuracion de Base de Datos
+
+### SQL Server
+
+```yaml
+spring:
+  datasource:
+    url: jdbc:sqlserver://localhost:1433;databaseName=dossier_db;encrypt=true;trustServerCertificate=true
+    username: sa
+    password: your-password
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+```
+
+### Opciones de JPA/Hibernate
+
+| Propiedad | Descripcion | Valores |
+|-----------|-------------|---------|
+| `ddl-auto` | Estrategia DDL | `none`, `validate`, `update`, `create`, `create-drop` |
+| `show-sql` | Mostrar SQL en consola | `true`, `false` |
+| `format_sql` | Formatear SQL | `true`, `false` |
+
+**Recomendaciones:**
+- **Desarrollo:** `ddl-auto: update`
+- **Produccion:** `ddl-auto: validate`
+
+## Configuracion de AWS S3
+
+### Credenciales AWS
+
+La aplicacion usa el AWS SDK que busca credenciales en este orden:
+1. Variables de entorno (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`)
+2. Archivo de credenciales (`~/.aws/credentials`)
+3. IAM Role (para EC2/ECS)
+
+### Propiedades S3
+
+```yaml
+app:
+  storage:
+    default-location: S3
+    s3:
+      bucket-name: my-bucket
+      region: us-east-1
+      presigned-url-expiration-minutes: 60
+```
+
+## Configuracion de NATS
+
+```yaml
+app:
+  nats:
+    server-url: nats://localhost:4222
+    connection-timeout-seconds: 10
+    request-timeout-seconds: 30
+```
+
+**Notas:**
+- Si NATS no esta disponible, la aplicacion inicia sin soporte de resolucion dinamica de tags
+- Los tags SQL, IMAGE y PDF requieren NATS para ser resueltos
+
+## Configuracion del Worker
+
+```yaml
+app:
+  processor:
+    worker-enabled: true
+    poll-interval-seconds: 5
+    max-concurrent-processes: 3
+```
+
+| Propiedad | Descripcion | Default |
+|-----------|-------------|---------|
+| `worker-enabled` | Habilitar procesamiento de documentos | `true` |
+| `poll-interval-seconds` | Intervalo de polling en segundos | `5` |
+| `max-concurrent-processes` | Procesos concurrentes maximos | `3` |
+
+## Configuracion de Logging
+
+Ver [LOGGING.md](LOGGING.md) para configuracion detallada del sistema de logging.
+
+### Niveles Rapidos
+
+```yaml
+logging:
+  level:
+    root: INFO
+    com.dunewave.dossier: DEBUG
+    org.springframework: WARN
+    org.hibernate: WARN
+```
+
+## Activar Perfil
+
+### Via Linea de Comandos
+
+```bash
+java -jar app.jar --spring.profiles.active=prod
+```
+
+### Via Variable de Entorno
+
+```bash
+export SPRING_PROFILES_ACTIVE=prod
+java -jar app.jar
+```
+
+### Via Gradle
+
+```bash
+./gradlew bootRun --args='--spring.profiles.active=prod'
+```
+
+## Ejemplo Completo de Produccion
+
+```bash
+export DB_URL="jdbc:sqlserver://prod-db:1433;databaseName=dossier;encrypt=true"
+export DB_USERNAME="dossier_app"
+export DB_PASSWORD="secure_password_123"
+export AWS_S3_BUCKET="dossier-prod-bucket"
+export AWS_REGION="us-east-1"
+export NATS_URL="nats://nats-cluster:4222"
+export LOG_PATH="/var/log/dossier"
+export SPRING_PROFILES_ACTIVE="prod"
+
+java -jar dossier-back-hexagonal-1.0.0.jar
+```
