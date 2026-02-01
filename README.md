@@ -14,6 +14,7 @@ Sistema de procesamiento de documentos Word con arquitectura hexagonal, diseñad
 - **PDFBox** - Procesamiento de PDFs
 - **Gradle 8.11** - Build tool
 - **Lombok** - Reduccion de boilerplate
+- **i18n** - Soporte multilenguaje (Espanol/Ingles)
 
 ## Requisitos Previos
 
@@ -73,6 +74,22 @@ src/main/java/com/dunewave/dossier/
     ├── adapter/in/       # Adaptadores de entrada (REST, Workers)
     ├── adapter/out/      # Adaptadores de salida (DB, S3, NATS)
     └── config/           # Configuracion de Spring
+```
+
+## Internacionalizacion (i18n)
+
+La API soporta multiples idiomas:
+- **Espanol (es)** - Idioma por defecto
+- **Ingles (en)**
+
+Para cambiar el idioma, usar el header `Accept-Language` o el parametro `?lang=`:
+
+```bash
+# Via header
+curl -H "Accept-Language: en" http://localhost:8080/api/customers
+
+# Via parametro
+curl http://localhost:8080/api/customers?lang=en
 ```
 
 ## API Endpoints

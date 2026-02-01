@@ -6,8 +6,9 @@ import com.dunewave.dossier.domain.exception.EntityNotFoundException;
 import com.dunewave.dossier.domain.exception.InvalidOperationException;
 import com.dunewave.dossier.infrastructure.adapter.in.dto.response.ApiResponse;
 import com.dunewave.dossier.infrastructure.config.LoggingFilter;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.dunewave.dossier.infrastructure.config.MessageService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -17,10 +18,12 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.stream.Collectors;
 
+@Slf4j
 @RestControllerAdvice
+@RequiredArgsConstructor
 public class GlobalExceptionHandler {
 
-    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+    private final MessageService messageService;
 
     @ExceptionHandler(EntityNotFoundException.class)
     public ResponseEntity<ApiResponse<Void>> handleEntityNotFound(EntityNotFoundException ex) {
@@ -68,7 +71,7 @@ public class GlobalExceptionHandler {
         log.warn("Validation error [correlationId={}, errors={}]", correlationId, errors);
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
-                .body(ApiResponse.error(errors, "Validation failed"));
+                .body(ApiResponse.error(errors, messageService.getMessage("error.validation")));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
@@ -77,7 +80,7 @@ public class GlobalExceptionHandler {
         log.warn("Illegal argument [correlationId={}, message={}]", correlationId, ex.getMessage());
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
-                .body(ApiResponse.error(ex.getMessage()));
+                .body(ApiResponse.error(ex.getMessage(), messageService.getMessage("error.invalid.argument")));
     }
 
     @ExceptionHandler(Exception.class)
@@ -87,6 +90,8 @@ public class GlobalExceptionHandler {
                 correlationId, ex.getClass().getSimpleName(), ex.getMessage(), ex);
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResponse.error("An unexpected error occurred", "Internal server error"));
+                .body(ApiResponse.error(
+                        messageService.getMessage("error.unexpected"),
+                        messageService.getMessage("error.internal")));
     }
 }

@@ -1,5 +1,32 @@
 # Esquema de Base de Datos
 
+## Bases de Datos Soportadas
+
+| Base de Datos | Script | Notas |
+|---------------|--------|-------|
+| SQL Server | JPA/Hibernate auto | Usar `ddl-auto: update` |
+| PostgreSQL | `scripts/create_database_postgresql.sql` | UTF-8 nativo |
+
+## Soporte Multilenguaje (UTF-8)
+
+La base de datos soporta caracteres de cualquier idioma:
+- **Español, Inglés, Francés, Alemán, Portugués**
+- **Árabe (العربية), Hebreo (עברית)**
+- **Chino (中文), Japonés (日本語), Coreano (한국어)**
+- **Ruso (Русский), Griego (Ελληνικά)**
+
+### SQL Server
+Usar `NVARCHAR` para columnas con texto multilenguaje (ya configurado en entidades JPA).
+
+### PostgreSQL
+`VARCHAR` y `TEXT` soportan UTF-8 de forma nativa. Asegurar que la base de datos se cree con:
+```sql
+CREATE DATABASE dossier_db
+    WITH ENCODING = 'UTF8'
+    LC_COLLATE = 'en_US.UTF-8'
+    LC_CTYPE = 'en_US.UTF-8';
+```
+
 ## Diagrama ER
 
 ```

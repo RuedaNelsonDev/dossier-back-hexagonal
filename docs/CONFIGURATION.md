@@ -141,6 +141,37 @@ spring:
     username: sa
     password: your-password
     driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.SQLServerDialect
+```
+
+### PostgreSQL
+
+```yaml
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/dossier_db?useUnicode=true&characterEncoding=UTF-8
+    username: dossier_app
+    password: your-password
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+```
+
+**Crear base de datos PostgreSQL:**
+```bash
+# Ejecutar script de creacion
+psql -U postgres -c "CREATE DATABASE dossier_db WITH ENCODING='UTF8';"
+psql -U postgres -d dossier_db -f scripts/create_database_postgresql.sql
+```
+
+**Dependencia Gradle para PostgreSQL:**
+```groovy
+runtimeOnly 'org.postgresql:postgresql'
 ```
 
 ### Opciones de JPA/Hibernate
@@ -205,6 +236,76 @@ app:
 | `worker-enabled` | Habilitar procesamiento de documentos | `true` |
 | `poll-interval-seconds` | Intervalo de polling en segundos | `5` |
 | `max-concurrent-processes` | Procesos concurrentes maximos | `3` |
+
+## Configuracion de Internacionalizacion (i18n)
+
+La aplicacion soporta multiples idiomas con espanol como idioma por defecto.
+
+### Idiomas Soportados
+
+| Codigo | Idioma |
+|--------|--------|
+| `es` | Espanol (por defecto) |
+| `en` | Ingles |
+
+### Archivos de Mensajes
+
+```
+src/main/resources/i18n/
+├── messages.properties        # Mensajes por defecto (espanol)
+├── messages_es.properties     # Mensajes en espanol
+└── messages_en.properties     # Mensajes en ingles
+```
+
+### Como Cambiar el Idioma
+
+#### Via Header Accept-Language
+
+```bash
+curl -H "Accept-Language: en" http://localhost:8080/api/customers
+```
+
+#### Via Parametro de Query
+
+```bash
+curl http://localhost:8080/api/customers?lang=en
+```
+
+### Orden de Prioridad
+
+1. Parametro de query `?lang=xx`
+2. Header `Accept-Language`
+3. Espanol por defecto
+
+### Usar Mensajes en Codigo
+
+```java
+@Autowired
+private MessageService messageService;
+
+// Mensaje simple
+String msg = messageService.getMessage("customer.created");
+
+// Mensaje con parametros
+String msg = messageService.getMessage("customer.not.found", customerId);
+
+// Metodos de conveniencia
+String msg = messageService.customerNotFound(customerId);
+```
+
+### Agregar Nuevos Mensajes
+
+1. Agregar la clave en `messages.properties` (espanol)
+2. Agregar la traduccion en `messages_en.properties` (ingles)
+3. Opcionalmente agregar en `messages_es.properties`
+
+```properties
+# messages.properties
+mi.nuevo.mensaje=Este es un mensaje nuevo con parametro {0}
+
+# messages_en.properties
+mi.nuevo.mensaje=This is a new message with parameter {0}
+```
 
 ## Configuracion de Logging
 
