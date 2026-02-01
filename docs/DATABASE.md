@@ -4,8 +4,20 @@
 
 | Base de Datos | Script | Notas |
 |---------------|--------|-------|
-| SQL Server | JPA/Hibernate auto | Usar `ddl-auto: update` |
+| SQL Server | `scripts/create_database_sqlserver.sql` | NVARCHAR para Unicode |
 | PostgreSQL | `scripts/create_database_postgresql.sql` | UTF-8 nativo |
+
+### Ejecutar Scripts
+
+**SQL Server:**
+```bash
+sqlcmd -S localhost -U sa -P "YourPassword" -i scripts/create_database_sqlserver.sql
+```
+
+**PostgreSQL:**
+```bash
+psql -U postgres -f scripts/create_database_postgresql.sql
+```
 
 ## Soporte Multilenguaje (UTF-8)
 

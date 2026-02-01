@@ -8,6 +8,10 @@ import com.dunewave.dossier.application.port.in.process.CreateDocumentProcessUse
 import com.dunewave.dossier.application.port.in.process.DownloadDocumentUseCase;
 import com.dunewave.dossier.infrastructure.adapter.in.dto.request.CreateProcessRequest;
 import com.dunewave.dossier.infrastructure.adapter.in.dto.response.ApiResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
@@ -21,6 +25,7 @@ import java.util.Map;
 @Slf4j
 @RestController
 @RequestMapping("/processes")
+@Tag(name = "Processes", description = "Procesamiento de documentos")
 public class DocumentProcessController {
 
     private final CreateDocumentProcessUseCase createDocumentProcessUseCase;
@@ -32,6 +37,15 @@ public class DocumentProcessController {
         this.downloadDocumentUseCase = downloadDocumentUseCase;
     }
 
+    @Operation(
+            summary = "Crear proceso de documento",
+            description = "Inicia el procesamiento de un documento. El proceso se ejecuta en background."
+    )
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201", description = "Proceso creado"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Datos inválidos"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Cliente, plantilla o usuario no encontrado")
+    })
     @PostMapping
     public ResponseEntity<ApiResponse<ProcessResult>> create(
             @Valid @RequestBody CreateProcessRequest request) {
@@ -51,16 +65,23 @@ public class DocumentProcessController {
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(result));
     }
 
+    @Operation(summary = "Obtener proceso por ID", description = "Obtiene el estado y detalles de un proceso")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Proceso encontrado"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Proceso no encontrado")
+    })
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<ProcessResult>> findById(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<ProcessResult>> findById(
+            @Parameter(description = "ID del proceso") @PathVariable Long id) {
         log.debug("GET /processes/{} - Finding process", id);
         ProcessResult result = createDocumentProcessUseCase.findById(id);
         return ResponseEntity.ok(ApiResponse.success(result));
     }
 
+    @Operation(summary = "Listar procesos por cliente", description = "Obtiene los procesos de un cliente con paginación")
     @GetMapping
     public ResponseEntity<ApiResponse<PageResult<ProcessResult>>> findByCustomerId(
-            @RequestParam Long customerId,
+            @Parameter(description = "ID del cliente") @RequestParam Long customerId,
             @PageableDefault(size = 20) Pageable pageable) {
         log.debug("GET /processes - Finding processes [customerId={}, page={}, size={}]",
                 customerId, pageable.getPageNumber(), pageable.getPageSize());
@@ -72,9 +93,13 @@ public class DocumentProcessController {
         return ResponseEntity.ok(ApiResponse.success(results));
     }
 
+    @Operation(
+            summary = "Listar procesos por estado",
+            description = "Obtiene procesos filtrados por estado: NEW, PROCESSING, COMPLETED, FAILED"
+    )
     @GetMapping("/status/{status}")
     public ResponseEntity<ApiResponse<PageResult<ProcessResult>>> findByStatus(
-            @PathVariable String status,
+            @Parameter(description = "Estado: NEW, PROCESSING, COMPLETED, FAILED") @PathVariable String status,
             @PageableDefault(size = 20) Pageable pageable) {
         log.debug("GET /processes/status/{} - Finding processes by status", status);
 
@@ -84,8 +109,18 @@ public class DocumentProcessController {
         return ResponseEntity.ok(ApiResponse.success(results));
     }
 
+    @Operation(
+            summary = "Obtener URL de descarga del resultado",
+            description = "Genera una URL pre-firmada para descargar el documento procesado"
+    )
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "URL generada"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Proceso no completado"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Proceso no encontrado")
+    })
     @GetMapping("/{id}/download-url")
-    public ResponseEntity<ApiResponse<Map<String, String>>> getDownloadUrl(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Map<String, String>>> getDownloadUrl(
+            @Parameter(description = "ID del proceso") @PathVariable Long id) {
         log.debug("GET /processes/{}/download-url - Getting download URL", id);
         String downloadUrl = downloadDocumentUseCase.getDownloadUrl(id);
         log.info("GET /processes/{}/download-url - Download URL generated", id);

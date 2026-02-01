@@ -2,6 +2,24 @@
 
 Base URL: `http://localhost:8080/api`
 
+## Documentacion Interactiva
+
+La API cuenta con documentacion interactiva mediante Swagger/OpenAPI:
+
+| Recurso | URL |
+|---------|-----|
+| **Swagger UI** | http://localhost:8080/api/swagger-ui.html |
+| **OpenAPI JSON** | http://localhost:8080/api/v3/api-docs |
+| **OpenAPI YAML** | http://localhost:8080/api/v3/api-docs.yaml |
+
+Swagger UI permite:
+- Explorar todos los endpoints disponibles
+- Ver ejemplos de request/response
+- Probar endpoints directamente desde el navegador
+- Descargar la especificacion OpenAPI
+
+---
+
 ## Customers
 
 ### Create Customer

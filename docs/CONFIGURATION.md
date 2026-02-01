@@ -147,6 +147,17 @@ spring:
         dialect: org.hibernate.dialect.SQLServerDialect
 ```
 
+**Crear base de datos SQL Server:**
+```bash
+# Ejecutar script de creacion
+sqlcmd -S localhost -U sa -P "YourPassword" -i scripts/create_database_sqlserver.sql
+
+# O desde Docker
+docker exec -it sqlserver /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "YourPassword" -i /scripts/create_database_sqlserver.sql -C
+```
+
+**Nota:** El script usa `NVARCHAR` para soporte completo de Unicode (árabe, chino, etc.).
+
 ### PostgreSQL
 
 ```yaml

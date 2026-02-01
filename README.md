@@ -96,6 +96,12 @@ curl http://localhost:8080/api/customers?lang=en
 
 El servidor corre en `http://localhost:8080/api`
 
+### Documentacion Interactiva (Swagger)
+
+- **Swagger UI**: http://localhost:8080/api/swagger-ui.html
+- **OpenAPI JSON**: http://localhost:8080/api/v3/api-docs
+- **OpenAPI YAML**: http://localhost:8080/api/v3/api-docs.yaml
+
 ### Principales recursos:
 - `/customers` - Gestion de clientes
 - `/tags` - Gestion de tags de documentos
